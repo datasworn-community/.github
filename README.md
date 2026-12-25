@@ -17,13 +17,13 @@ and optional validation steps used by those workflows. The
 `publish-content-packages` action implements content-package version calculation
 and publishing.
 
-Pin shared components to an immutable release tag such as `@v1.3.0` rather than
+Pin shared components to an immutable release tag such as `@v1.4.0` rather than
 `@main` so changes can be adopted deliberately. For example:
 
 ```yaml
 jobs:
   build:
-    uses: datasworn-community/.github/.github/workflows/content-build.yml@v1.3.0
+    uses: datasworn-community/.github/.github/workflows/content-build.yml@v1.4.0
 ```
 
 ## Content publishing
@@ -69,12 +69,12 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: datasworn-community/.github/.github/workflows/content-experimental-release.yml@v1.3.0
+    uses: datasworn-community/.github/.github/workflows/content-experimental-release.yml@v1.4.0
 
   release:
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
       id-token: write
-    uses: datasworn-community/.github/.github/workflows/content-release.yml@v1.3.0
+    uses: datasworn-community/.github/.github/workflows/content-release.yml@v1.4.0
 ```

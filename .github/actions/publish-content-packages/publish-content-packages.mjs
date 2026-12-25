@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { sortByInternalDependencies } from './content-package-order.mjs'
 import {
   latestStableVersionOnLine,
   nextPatchVersion,
@@ -207,44 +208,6 @@ function walk(dir, files) {
     }
     if (entry.isFile()) files.push(entryPath)
   }
-}
-
-function sortByInternalDependencies(packages) {
-  const byName = new Map(packages.map((contentPackage) => [contentPackage.manifest.name, contentPackage]))
-  const ordered = []
-  const visiting = new Set()
-  const visited = new Set()
-
-  for (const contentPackage of packages) visit(contentPackage)
-  return ordered
-
-  function visit(contentPackage) {
-    const packageName = contentPackage.manifest.name
-    if (visited.has(packageName)) return
-    if (visiting.has(packageName)) {
-      throw new Error(`Cycle detected in content package dependencies at ${packageName}`)
-    }
-
-    visiting.add(packageName)
-    for (const dependencyName of internalDependencyNames(contentPackage.manifest, byName)) {
-      visit(byName.get(dependencyName))
-    }
-    visiting.delete(packageName)
-    visited.add(packageName)
-    ordered.push(contentPackage)
-  }
-}
-
-function internalDependencyNames(manifest, byName) {
-  const names = new Set()
-
-  for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
-    for (const dependencyName of Object.keys(manifest[field] ?? {})) {
-      if (byName.has(dependencyName)) names.add(dependencyName)
-    }
-  }
-
-  return names
 }
 
 function rewriteManifest(contentPackage, options) {
